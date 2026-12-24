@@ -28,6 +28,9 @@ export class Sound {
   thud(p = 1) { this.tone({ f0: 120, f1: 38, d: .28, v: .75 * p }); this.noise({ pink: 1, f0: 700, f1: 120, d: .32, v: 1.3 * p, type: 'lowpass' }); this.noise({ f0: 3000, f1: 900, d: .35 * p, v: .22 * p, a: .02 }); }
   whoosh(pan = 0) { this.noise({ f0: 500, f1: 2600, d: .13, v: .34, a: .09, q: 1.4, pan }); this.noise({ f0: 2400, f1: 420, d: .28, v: .3, at: .1, q: 1.4, pan: -pan * .5 }); }
   gate(n) { const b = 74 + [0, 2, 4, 7, 9, 12, 14, 16][Math.min(n, 7)]; for (const [i, k] of [[0, 1], [7, .6], [12, .4]]) this.tone({ f0: mtof(b + i), d: .55, v: .16 * k, w: 'sine', at: i * .006, rev: .5 }); this.tone({ f0: mtof(b + 12) * 2.01, d: .12, v: .06, w: 'triangle' }); }
+  coin(n) { const b = 81 + [0, 2, 4, 7, 9, 12][Math.min(n, 5)]; this.tone({ f0: mtof(b), d: .09, v: .07, w: 'square' }); this.tone({ f0: mtof(b + 5), d: .22, v: .07, w: 'triangle', at: .055 }); }
+  rocket(d) { this.noise({ pink: 1, type: 'lowpass', f0: 300, f1: 2600, d: .7, v: .5 }); this.noise({ pink: 1, type: 'bandpass', f0: 1100, f1: 420, d, v: .3, q: .6, at: .25 }); this.tone({ f0: 110, f1: 440, d: .8, v: .14, w: 'sawtooth' }); }
+  shatter() { this.noise({ type: 'highpass', f0: 3200, f1: 1500, d: .4, v: .35 }); [0, 3, 7, 10].forEach((k, i) => this.tone({ f0: mtof(93 - k), d: .3, v: .09, w: 'triangle', at: i * .045, rev: .4 })); }
   pickup() { [0, 4, 7, 12].forEach((k, i) => this.tone({ f0: mtof(69 + k), d: .3, v: .14, w: 'triangle', at: i * .06, rev: .4 })); }
   duck() { this.noise({ f0: 1500, f1: 420, d: .2, v: .28, a: .02 }); }
   jump() { this.noise({ f0: 700, f1: 2200, d: .22, v: .3, a: .03 }); }
