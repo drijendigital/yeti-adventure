@@ -1,9 +1,9 @@
-import {studio} from './studio.js';
-import { chooseSkier } from './characters.js'; import { Extras, BOOST } from './extras.js?v=4';
+import {studio} from './studio.js?v=9';
+import { chooseSkier } from './characters.js?v=9'; import { Extras, BOOST } from './extras.js?v=4';
 // Game loop: ski physics, camera, touch input, collisions, scoring, level flow, HUD.
 import { THREE, V3, U, clamp, lerp, damp, smooth, noise2, patch, inc, GLSL_LAMPS, LAMP_ADD } from './core.js';
 import { LEVELS } from './levels.js'; import { Sky } from './sky.js'; import { Terrain } from './terrain.js'; import { makeCourse } from './course.js?v=4'; import { Forest, Props } from './world.js?v=4';
-import { Post } from './post.js'; import { Skier } from './skier.js?v=2'; import { Fx } from './fx.js'; import { Hunt } from './hunt.js'; import { Sound } from './audio.js?v=4'; import { Tilt, isPhone } from './tilt.js';
+import { Post } from './post.js'; import { Skier } from './skier.js?v=9'; import { Fx } from './fx.js'; import { Hunt } from './hunt.js'; import { Sound } from './audio.js?v=4'; import { Tilt, isPhone } from './tilt.js';
 
 const $ = id => document.getElementById(id), R = Math.random, GRAV = 9.81, MAXHP = 4, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const show = (id, v) => $(id).classList.toggle('off', !v), txt = (id, v) => { const e = $(id); if (e._v !== v) { e._v = v; e.textContent = v; } };
