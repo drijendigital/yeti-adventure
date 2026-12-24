@@ -58,8 +58,9 @@ h1 small{display:block;font-size:.34em;line-height:1;letter-spacing:0;margin-bot
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}#warn.hit,#pop.hit,#banner.go{animation:hold 1.2s steps(1) both!important}@keyframes hold{0%{opacity:1}99%{opacity:1}100%{opacity:0}}}
 .riders{display:flex;grid-column:1/-1;gap:9px;padding:0 var(--r) 12px var(--l)}
 .riders button{display:flex;align-items:center;gap:9px;flex:1;max-width:188px;border:2px solid #ffffff62;border-radius:15px;background:#131128eb;color:white;padding:4px;font:800 24px/1 var(--big)}
-.riders button::before{content:"";width:clamp(44px,8vh,70px);aspect-ratio:1;border-radius:10px;background:url(../skiers.webp) left center/200% 100%}
-.riders button:last-child::before{background-position:right center}
+.riders button::before{content:"";width:clamp(44px,8vh,70px);aspect-ratio:1;border-radius:10px;background:url(../skiers.webp?v=9) left center/300% 100%}
+.riders [data-rider=Jaydeep]::before{background-position:center}.riders [data-rider=Rishi]::before{background-position:right center}
+@media(max-width:480px){.riders{gap:6px}.riders button{gap:6px;padding:3px;font-size:21px;min-width:0}.riders button::before{width:clamp(36px,11vw,46px);flex:none}}
 .riders [aria-pressed=true]{border-color:var(--gold);background:var(--cream);color:var(--ink);box-shadow:0 3px 15px #16112f55}
 @media(max-height:680px){#menu header p{display:none}#menu h1{font-size:clamp(44px,10vh,68px)}.riders{padding-bottom:6px}.riders button{font-size:20px}}
 #menu{overflow-y:auto;touch-action:pan-y}
@@ -69,6 +70,11 @@ h1 small{display:block;font-size:.34em;line-height:1;letter-spacing:0;margin-bot
   #menu h1{font-size:min(21vw,82px)}
   .riders{top:calc(var(--t) + 45px + min(42vw,164px))}
 }
+@media(max-width:600px) and (orientation:portrait){
+  #menu:not(.studio) .riders button{flex-direction:column;gap:5px;padding:4px 4px 7px;max-width:none}
+  #menu:not(.studio) .riders button::before{width:100%;aspect-ratio:1;background-size:300% auto;background-position-y:12%}
+}
+@media(max-width:600px) and (max-height:680px) and (orientation:portrait){#menu:not(.studio) .riders button::before{aspect-ratio:1.45}}
 #turn,#angles{display:none}
 #menu.studio{background:none;overflow:hidden}
 .studio header,.studio #runs,.studio .pick,.studio #tnote,.studio .set button:not(#inspect){display:none}

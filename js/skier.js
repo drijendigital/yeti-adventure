@@ -2,7 +2,9 @@
 import { THREE, V3, U, patch, merge, xf, tint, clamp, lerp, damp, smooth, noise2, inc } from './core.js';
 import { sculpt, Rig, ik, clothMat } from './sculpt.js';
 
-import { skierHead } from './heads.js';
+import { skierHead } from './heads.js?v=9';
+// jacket, shoulders, accent, second scarf stripe
+const KIT = { Drijen: ['#1751db', '#fff1ca', '#ff6308', '#f13b07'], Jaydeep: ['#00b3ae', '#20234d', '#ffca04', '#ff9900'], Rishi: ['#30333d', '#15161a', '#d8202c', '#9c1220'] };
 const TR = '#1b2140', BT = '#e9edf2', GL = '#14161f', SK = '#c98d6b';
 const DEF = { pelvis: [[0, .92, 0], [0, 1.04, 0]], spine: [[0, 1.04, 0], [0, 1.24, 0]], chest: [[0, 1.24, 0], [0, 1.47, 0]], head: [[0, 1.5, 0], [0, 1.74, 0]] };
 for (const [s, n] of [[-1, 'L'], [1, 'R']]) Object.assign(DEF, { ['th' + n]: [[s * .1, .93, 0], [s * .125, .5, 0]], ['sh' + n]: [[s * .125, .5, 0], [s * .13, .12, .02]], ['ft' + n]: [[s * .13, .12, .02], [s * .13, .1, -.17], [0, 1, 0]],
@@ -12,7 +14,7 @@ function bodyGeo(JK, JK2) {
   const p = [
     { a: [-.075, .95, .01], b: [.075, .95, .01], r: .122, bone: 'pelvis', col: TR }, { a: [-.06, 1.03, 0], b: [.06, 1.03, 0], r: .125, bone: 'pelvis', col: JK2 },
     { a: [-.055, 1.13, 0], b: [.055, 1.13, 0], r: .128, bone: 'spine', col: JK2 }, { a: [-.075, 1.25, 0], b: [.075, 1.25, 0], r: .135, bone: 'chest', col: JK2 }, { a: [-.095, 1.34, 0], b: [.095, 1.34, 0], r: .13, bone: 'chest', col: JK },
-    { a: [-.15, 1.415, .005], b: [.15, 1.415, .005], r: .082, bone: 'chest', col: JK }, { a: [0, 1.45, .01], b: [0, 1.53, 0], r: .078, r2: .07, bone: 'chest', col: JK, k: .03 }, { a: [0, 1.6, -.015], r: .088, bone: 'head', col: SK, k: .02 }];
+    { a: [-.15, 1.415, .005], b: [.15, 1.415, .005], r: .082, bone: 'chest', col: JK }, { a: [0, 1.45, .01], b: [0, 1.53, 0], r: .078, r2: .07, bone: 'chest', col: JK, k: .03 }, { a: [0, 1.555, .012], r: .045, bone: 'head', col: SK, k: .02 }];
   for (const [s, n] of [[-1, 'L'], [1, 'R']]) p.push(
     { a: [s * .1, .92, 0], b: [s * .125, .52, -.005], r: .105, r2: .082, bone: 'th' + n, col: TR, side: s }, { a: [s * .125, .5, -.012], r: .084, bone: 'th' + n, col: TR, side: s }, { a: [s * .125, .5, 0], b: [s * .13, .3, .012], r: .078, r2: .088, bone: 'sh' + n, col: TR, side: s, k: .04 },
     { a: [s * .13, .31, .012], b: [s * .13, .12, .03], r: .068, r2: .06, bone: 'sh' + n, col: BT, side: s, k: .012 }, { a: [s * .13, .085, .05], b: [s * .13, .07, -.15], r: .056, r2: .05, bone: 'ft' + n, col: BT, side: s, k: .03 },
@@ -26,12 +28,11 @@ const l3 = (a, b) => V3(...a).distanceTo(V3(...b)), LTH = l3(...DEF.thR), LSH = 
 export class Skier {
   constructor(scene, name) {
     this.name = name;
-    const jay = name === 'Jaydeep', accent = jay ? '#ffca04' : '#ff6308';
-    const jacket = jay ? '#00b3ae' : '#1751db';
+    const [jacket, shoulders, accent, stripe] = KIT[name];
     const g = this.group = new THREE.Group(); scene.add(g); this.rig = new Rig(DEF); this.tilt = new THREE.Group(); g.add(this.tilt); this.tilt.add(this.rig.root);
-    this.body = this.rig.mesh(bodyGeo(jay ? '#20234d' : '#fff1ca', jacket), clothMat({ roughness: .62 })); this.body.castShadow = true; this.body.receiveShadow = true;
+    this.body = this.rig.mesh(bodyGeo(shoulders, jacket), clothMat({ roughness: .62 })); this.body.castShadow = true; this.body.receiveShadow = true;
     const hard = (col, o) => patch(new THREE.MeshPhysicalMaterial({ color: col, roughness: .28, clearcoat: 1, clearcoatRoughness: .08, ...o }));
-    const hd = this.head = skierHead(jay);
+    const hd = this.head = skierHead(name);
     const hb = this.rig.get('head'); hb.add(hd); hd.quaternion.copy(hb.quaternion).invert();
     // pack
     const pk = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .17, 6, 16), clothMat({ vertexColors: false, color: accent })); pk.scale.set(1.12, 1, .72); pk.position.set(0, .06, .155); pk.castShadow = true; const pk2 = new THREE.Mesh(new THREE.CapsuleGeometry(.055, .1, 4, 12), clothMat({ vertexColors: false, color: '#20243a' })); pk2.rotation.z = Math.PI / 2; pk2.position.set(0, -.03, .235); const cb = this.rig.get('chest'), ch = new THREE.Group(); ch.quaternion.copy(cb.quaternion).invert(); ch.add(pk, pk2); cb.add(ch);
@@ -41,9 +42,11 @@ export class Skier {
     const bind = tint(merge([xf(new THREE.BoxGeometry(.075, .035, .1), { p: [0, .04, -.16] }), xf(new THREE.BoxGeometry(.075, .06, .09), { p: [0, .05, .13] })]), '#23262f'), ski = merge([sg, bind]), sm = hard('#ffffff', { vertexColors: true, roughness: .35 }); this.skis = [0, 1].map(() => { const m = new THREE.Mesh(ski, sm); m.castShadow = true; this.tilt.add(m); return m; });
     const pg = merge([tint(xf(new THREE.CylinderGeometry(.0095, .007, 1.12, 8), { p: [0, -.5, 0] }), '#d9dee6'), tint(xf(new THREE.CylinderGeometry(.018, .016, .15, 10), { p: [0, .0, 0] }), '#14161f'), tint(xf(new THREE.CylinderGeometry(.05, .045, .012, 14), { p: [0, -.98, 0] }), accent)]); this.poles = [0, 1].map(() => { const m = new THREE.Mesh(pg, hard('#ffffff', { vertexColors: true })); m.castShadow = true; this.tilt.add(m); return m; });
     // scarf: verlet cloth strip in world space
-    this.SN = 13; this.sc = Array.from({ length: this.SN }, () => ({ p: V3(), q: V3() })); const sgx = this.sgeo = new THREE.BufferGeometry(), n = this.SN * 3; sgx.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const col = new Float32Array(n * 3), c1 = new THREE.Color(accent), c2 = new THREE.Color(jay ? '#ff9900' : '#f13b07'), idx = [];
+    this.SN = 13; this.sc = Array.from({ length: this.SN }, () => ({ p: V3(), q: V3() })); const sgx = this.sgeo = new THREE.BufferGeometry(), n = this.SN * 3; sgx.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const col = new Float32Array(n * 3), c1 = new THREE.Color(accent), c2 = new THREE.Color(stripe), idx = [];
     for (let i = 0; i < this.SN; i++) for (let j = 0; j < 3; j++) { const c = i % 4 < 2 ? c1 : c2; col.set([c.r, c.g, c.b], (i * 3 + j) * 3); if (i < this.SN - 1 && j < 2) { const a = i * 3 + j; idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } sgx.setAttribute('color', new THREE.BufferAttribute(col, 3)); sgx.setIndex(idx); this.scarf = new THREE.Mesh(sgx, patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }))); this.scarf.frustumCulled = false; this.scarf.castShadow = true; scene.add(this.scarf);
-    const wrap = new THREE.Mesh(xf(new THREE.TorusGeometry(.083, .034, 10, 24), { r: [Math.PI / 2 - .12, 0, 0], s: [1.08, 1, 1] }), clothMat({ vertexColors: false, color: accent })); wrap.position.set(0, .285, .0); wrap.castShadow = true; ch.add(wrap);
+    { // knitted scarf, wrapped twice and striped
+      const w = [], N = 36; for (let k = 0; k < 2; k++) for (let i = 0; i < N; i++) { const g = xf(new THREE.TorusGeometry(.093 + k * .005, .03, 14, 3, Math.PI * 2 / N * 1.04), { r: [0, 0, i / N * Math.PI * 2] }); w.push(tint(xf(g, { r: [Math.PI / 2 - .14 + k * .2, 0, k * .4], s: [1.08, 1, 1.05], p: [0, .232 + k * .04, -.004] }), i % 9 === 2 ? stripe : accent)); }
+      const m = new THREE.Mesh(merge(w), clothMat()); m.castShadow = true; ch.add(m); }
     this.t = 0; this.v = {}; for (const k of ['hipL', 'hipR', 'knee', 'foot', 'toe', 'sh', 'el', 'hand', 'fin', 'pel', 'che', 'nk', 'hint', 'f', 'u', 'r', 'tp', 'x']) this.v[k] = V3(); this.s = { lean: 0, crouch: .3, tuck: 0, air: 0, brake: 0, yaw: 0, flail: 0, steer: 0, wide: 0 }; this.mm = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.handW = V3();
   }
   // o: {lean, crouch 0..1, tuck, air, brake, twist, flail, steer, speed}

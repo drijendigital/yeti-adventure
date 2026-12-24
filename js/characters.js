@@ -9,7 +9,7 @@ export function chooseSkier(game,scene,Skier) {
   }
   let saved;
   try { saved = localStorage.getItem('yeti.rider'); } catch {}
-  select(saved === 'Jaydeep' ? saved : 'Drijen');
+  select(['Rishi','Jaydeep'].includes(saved) ? saved : 'Drijen');
   for (const b of buttons) b.onclick = () => {
     select(b.dataset.rider);
     try { localStorage.setItem('yeti.rider',b.dataset.rider); } catch {}

@@ -4,8 +4,8 @@ export function studio(game){
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.03,10);
   scene.background=new THREE.Color('#aac7db');
   scene.fog=game.sc.fog;
-  scene.add(new THREE.HemisphereLight(0xfffaff,0xdce9ff,1.55));
-  const key=new THREE.DirectionalLight(0xffeed9,1.65),rim=new THREE.DirectionalLight(0xd2ebff,2);
+  scene.add(new THREE.HemisphereLight(0xfffaff,0xdce9ff,1.18));
+  const key=new THREE.DirectionalLight(0xffeed9,2.12),rim=new THREE.DirectionalLight(0xd2ebff,2);
   scene.add(key,rim,key.target,rim.target);
   const target=V3(),q=new THREE.Quaternion();
   let start,angle=0,full=false;
@@ -27,13 +27,13 @@ export function studio(game){
     const {r,sk}=game;
     sk.head.getWorldQuaternion(q);
     if(full){target.set(0,.85,0);sk.group.localToWorld(target);sk.group.getWorldQuaternion(q)}
-    else {target.set(0,.119,0);sk.head.localToWorld(target)}
-    camera.aspect=game.c3.aspect;
-    const d=(full?4.65:1.14)*Math.max(1,(full?.75:.48)/camera.aspect);
+    else {target.set(0,.14,-.01);sk.head.localToWorld(target)}
+    camera.fov=full?32:21;camera.aspect=game.c3.aspect;
+    const d=(full?4.65:1.75)*Math.max(1,(full?.75:.48)/camera.aspect);
     camera.position.set(Math.sin(angle)*d,.025*d,-Math.cos(angle)*d).applyQuaternion(q).add(target);
     camera.up.set(0,1,0).applyQuaternion(q);camera.lookAt(target);camera.updateProjectionMatrix();
     key.target.position.copy(target);rim.target.position.copy(target);
-    key.position.set(2,3,-4).applyQuaternion(q).add(target);
+    key.position.set(4,3,-4).applyQuaternion(q).add(target);
     rim.position.set(-3,2,2).applyQuaternion(q).add(target);
     scene.add(sk.group,sk.scarf);
     const color=r.outputColorSpace;
