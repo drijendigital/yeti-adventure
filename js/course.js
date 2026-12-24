@@ -1,6 +1,6 @@
 // Lays out one run: a reachable safe line, then poles, gates, trees, rocks, ramps, pickups and monster cues around it.
 import { rng, clamp, lerp, smooth } from './core.js';
-import { Track } from './terrain.js';
+import { Track } from './terrain.js'; import { decorate } from './extras.js?v=4';
 
 export function makeCourse(L, n) {
   const T = new Track(L, n + 1), r = rng(n * 7919 + 101), W = L.W, end = L.len, obs = [], line = [[0, 0], [45, 0]], trees = [], gates = [], cues = [], pick = [], kick = [], lamps = [], bars = [];
@@ -20,7 +20,7 @@ export function makeCourse(L, n) {
     let ng = clamp(g + r.sign() * r.range(.35, 1) * maxShift, -lim, lim); if (Math.abs(ng - g) < maxShift * .3) ng = clamp(g - Math.sign(g || 1) * maxShift * .8, -lim, lim); g = ng; const gap = L.gap * lerp(1.1, .92, prog), c = POLE[col++ % 2], q = r();
     if (kicks > 0 && sinceK > 3 && prog > .12 && r() < .4) { // ramp with a pole fence behind it: fly over, or take the gap round the side
       kicks--; sinceK = 0; g = clamp(g, -W + 6, W - 6); line.push([s, g]); const k = { s: s, len: 10, d: g, w: 4.3, H: 1.55 + n * .07 }; kick.push(k); const fly = L.vmax * 1.0; line.push([s + 12 + fly, g]); 
-      for (let i = -2; i <= 2; i++) put('pole', s + 17 + L.vmax * .12, g + i * 1.5, { r: .05, hgt: 1.15, col: '#ff9d1c', short: 1 }); put('arrow', s - 1, g, { r: 0 }); s += 12 + fly + sp * .75; continue;
+      for (let i = -2; i <= 2; i++) put('pole', s + 17 + L.vmax * .12, g + i * 1.5, { r: .05, hgt: 1.15, col: '#ff2433', short: 1 }); put('arrow', s - 1, g, { r: 0 }); s += 12 + fly + sp * .75; continue;
     }
     line.push([s, g]); const row1 = (s0, from, to, step) => { for (let d = from; d <= to; d += step * r.range(.85, 1.15)) if (Math.abs(d - g) > gap / 2) put('pole', s0 + r.range(-.3, .3), d, { r: .05, hgt: 1.8, col: c }); };
     if (q < .34) { gate(s, g, gap * .74); const dens = L.poles; for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) if (r() < dens) { const d = g + sd * (gap / 2 + 1.2 + i * 2.1); if (Math.abs(d) < W) put('pole', s + r.range(-2, 2), d, { r: .05, hgt: 1.8, col: c }); } }
@@ -39,5 +39,5 @@ export function makeCourse(L, n) {
   for (let ss = -20; ss < end + 60; ss += 7) for (const sd of [-1, 1]) if (r() < L.rocks * .5 + .06) { const R = r.range(.8, 3), d = sd * (W + r.range(5, 40)); if (Math.abs(d - lift) > 5) obs.push({ type: 'rock', s: ss, d, x: T.cx(ss) + d, z: -ss, r: R * .8, hgt: R, R, rot: r() * 6 }); }
   if (L.lamps) for (let ss = 12, i = 0; ss < end + 40; ss += 34, i++) { const d = (i % 2 ? 1 : -1) * (W + 1.4); lamps.push({ s: ss, d, x: T.cx(ss) + d, z: -ss }); obs.push({ type: 'lamp', s: ss, d, x: T.cx(ss) + d, z: -ss, r: .12, hgt: 6 }); }
   T.kickers = kick; for (const o of [...obs, ...trees, ...lamps]) o.y = T.h(o.x, o.z); for (const p of pick) { p.x = T.cx(p.s) + p.d; p.z = -p.s; p.y = T.h(p.x, p.z); }
-  obs.sort((a, b) => a.s - b.s); return { T, L, n, obs, trees: [...trees, ...obs.filter(o => o.type === 'tree')].sort((a, b) => a.s - b.s), gates, cues, pick, kick, lamps, bars, safe, line, lift };
+  obs.sort((a, b) => a.s - b.s); return decorate({ T, L, n, obs, trees: [...trees, ...obs.filter(o => o.type === 'tree')].sort((a, b) => a.s - b.s), gates, cues, pick, kick, lamps, bars, safe, line, lift });
 }
