@@ -57,3 +57,26 @@ h1 small{display:block;font-size:.34em;line-height:1;letter-spacing:0;margin-bot
 
 @media (max-height:520px){#menu{padding-top:calc(var(--t) + 14px)}h1{font-size:clamp(54px,18vh,84px);max-width:none}#menu header p{margin-top:8px}#runs button{height:62px;width:60px;padding:6px 0}#runs b{font-size:29px}#menu section{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}#runs{grid-column:1/3}.pick{grid-column:1/3;padding-block:4px 0}#play{min-height:50px}.set{position:absolute;top:calc(var(--t) + 14px);right:0;max-width:52vw;justify-content:flex-end}#warn{top:16%}#banner{font-size:46vh;padding-bottom:6%}#hint{bottom:calc(var(--b) + 24px)}.panel>h2{font-size:clamp(44px,15vh,64px)}.panel{gap:7px}.panel .pri,.panel button{min-height:44px}#stars svg{width:28px;height:28px}.spd b{font-size:60px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}#warn.hit,#pop.hit,#banner.go{animation:hold 1.2s steps(1) both!important}@keyframes hold{0%{opacity:1}99%{opacity:1}100%{opacity:0}}}
+.riders{display:flex;grid-column:1/-1;gap:9px;padding:0 var(--r) 12px var(--l)}
+.riders button{display:flex;align-items:center;gap:9px;flex:1;max-width:188px;border:2px solid #ffffff62;border-radius:15px;background:#131128eb;color:white;padding:4px;font:800 24px/1 var(--big)}
+.riders button::before{content:"";width:clamp(44px,8vh,70px);aspect-ratio:1;border-radius:10px;background:url(../skiers.webp) left center/200% 100%}
+.riders button:last-child::before{background-position:right center}
+.riders [aria-pressed=true]{border-color:var(--gold);background:var(--cream);color:var(--ink);box-shadow:0 3px 15px #16112f55}
+@media(max-height:680px){#menu header p{display:none}#menu h1{font-size:clamp(44px,10vh,68px)}.riders{padding-bottom:6px}.riders button{font-size:20px}}
+#menu{overflow-y:auto;touch-action:pan-y}
+@media(min-height:681px) and (max-width:600px){
+  #menu header p{display:none}
+  .riders{position:absolute;top:calc(var(--t) + 45px + 42vw);width:100%}
+  #menu h1{font-size:min(21vw,82px)}
+  .riders{top:calc(var(--t) + 45px + min(42vw,164px))}
+}
+#turn,#angles{display:none}
+#menu.studio{background:none;overflow:hidden}
+.studio header,.studio #runs,.studio .pick,.studio #tnote,.studio .set button:not(#inspect){display:none}
+#menu.studio .riders{position:absolute;top:calc(var(--t) + 12px);left:0;width:100%;justify-content:center;z-index:2}
+.studio #turn{display:block;position:absolute;inset:0;cursor:grab;touch-action:none}
+.studio #angles,.studio .set{display:flex;position:absolute;bottom:calc(var(--b) + 65px);left:0;right:0;top:auto;max-width:none;justify-content:center;gap:6px;padding:0}
+.studio #angles button{padding:0 12px}
+#menu.studio .set{bottom:calc(var(--b) + 10px)}
+#menu .set #inspect{background:#ffca36;color:#19152b}
+@media(max-height:520px){#menu.studio .riders{width:155px;flex-direction:column}.studio #angles{flex-direction:column;left:auto;right:8px}.studio .set{left:auto;right:8px}}

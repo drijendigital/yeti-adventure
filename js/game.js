@@ -1,7 +1,9 @@
+import {studio} from './studio.js';
+import { chooseSkier } from './characters.js';
 // Game loop: ski physics, camera, touch input, collisions, scoring, level flow, HUD.
 import { THREE, V3, U, clamp, lerp, damp, smooth, noise2, patch, inc, GLSL_LAMPS, LAMP_ADD } from './core.js';
 import { LEVELS } from './levels.js'; import { Sky } from './sky.js'; import { Terrain } from './terrain.js'; import { makeCourse } from './course.js'; import { Forest, Props } from './world.js';
-import { Post } from './post.js'; import { Skier } from './skier.js'; import { Fx } from './fx.js'; import { Hunt } from './hunt.js'; import { Sound } from './audio.js'; import { Tilt, isPhone } from './tilt.js';
+import { Post } from './post.js'; import { Skier } from './skier.js?v=2'; import { Fx } from './fx.js'; import { Hunt } from './hunt.js'; import { Sound } from './audio.js'; import { Tilt, isPhone } from './tilt.js';
 
 const $ = id => document.getElementById(id), R = Math.random, GRAV = 9.81, MAXHP = 4, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const show = (id, v) => $(id).classList.toggle('off', !v), txt = (id, v) => { const e = $(id); if (e._v !== v) { e._v = v; e.textContent = v; } };
@@ -12,7 +14,7 @@ class Game {
   async load(step) {
     const next = () => new Promise(r => setTimeout(r, 0)); const cv = $('view'), r = this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.state = 'lost'; show('lost', 1); }); this.mobile = isPhone(); const sc = this.sc = new THREE.Scene(); sc.fog = new THREE.FogExp2(0xffffff, .001); this.c3 = new THREE.PerspectiveCamera(62, 1, .3, 14000); this.post = new Post(r); step(.1, 'Raising mountains'); await Promise.race([document.fonts?.load('800 100px "Saira Extra Condensed"') ?? 0, new Promise(r => setTimeout(r, 1800))]).catch(() => {}); await next();
-    this.sky = new Sky(sc); this.ter = new Terrain(sc); step(.25, 'Planting the forest'); await next(); this.fo = new Forest(sc, r, this.mobile ? 95 : 130, 900); this.pr = new Props(sc); step(.45, 'Waxing skis'); await next(); this.sk = new Skier(sc); this.fx = new Fx(sc, 1500); step(.6, 'Waking the yetis'); await next();
+    this.sky = new Sky(sc); this.ter = new Terrain(sc); step(.25, 'Planting the forest'); await next(); this.fo = new Forest(sc, r, this.mobile ? 95 : 130, 900); this.pr = new Props(sc); step(.45, 'Waxing skis'); await next(); chooseSkier(this, sc, Skier); this.studio=studio(this); this.fx = new Fx(sc, 1500); step(.6, 'Waking the yetis'); await next();
     const bm = patch(new THREE.MeshStandardMaterial({ color: '#eef3fb', roughness: .75 }), { v: [inc('common', 'varying vec3 vB;'), inc('begin_vertex', 'vB=position;')], f: [inc('common', 'varying vec3 vB; uniform sampler2D uNoise;' + GLSL_LAMPS), ['#include <normal_fragment_maps>', 'vec4 q1=texture2D(uNoise,vB.xy*.7+vB.z*.3),q2=texture2D(uNoise,vB.zy*1.3); normal=normalize(normal+(viewMatrix*vec4(q1.b-.5,q1.a-.5,q2.b-.5,0.)).xyz*1.5); diffuseColor.rgb*=.75+.4*q2.g;'], ['#include <opaque_fragment>', LAMP_ADD + '\n#include <opaque_fragment>']] });
     this.hu = new Hunt(sc, this.fx, this.pr, this.snd, bm); this.hu.on = { hit: (k, d) => this.struck(k, d), warn: (t, s) => this.warn(t, s), shake: a => this.shake(a), dodge: (t, p) => { if (!this.P.dead) this.pop(t, p, 1); } };
     const sun = this.sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; const c = sun.shadow.camera; c.left = c.bottom = -46; c.right = c.top = 46; c.near = 1; c.far = 420; sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; sc.add(sun, sun.target); step(.75, 'Grooming the piste'); await next();
@@ -153,7 +155,7 @@ class Game {
     this.sim(dt); this.visuals(dt); if (this.state === 'menu') this.menuPose(dt); else { this.camera(dt); this.hud(); } this.shadow(); this.sky.follow(this.c3.position); this.ter.update(P.s); this.fo.update(P.s, P.x); this.pr.update(dt); this.v2.set(P.vx, P.vy, P.vz); this.fx.update(dt, this.v2);
     this.snd.heat = this.hu.threat; this.snd.drive({ live: this.state === 'run' && !P.dead, speed: clamp(P.v / 30), edge: clamp(P.edge * 2.6 + Math.abs(P.lean) * .4 + this.inp.brake * .6), air: P.air, gust: clamp(U.uGust.value * (this.L.gust ? 1 : .35)), pan: this.L.gust ? -Math.sign(this.gust) * .7 : 0, rumble: this.hu.rumble });
     const f = this.post.f; this.hurt = damp(this.hurt, 0, 2.6, raw); this.deadK = damp(this.deadK, P.dead ? 1 : 0, 2.2, raw); this.frost = damp(this.frost, this.state === 'run' || this.state === 'dead' ? clamp((MAXHP - P.hp) / MAXHP * .95 + (this.L.gust ? .3 : 0) + (this.hu.av ? clamp(1 - this.hu.av.gap / 30) * .6 : 0)) : 0, 2, raw); f.hurt.value = this.hurt; f.dead.value = this.deadK; f.frost.value = this.frost; f.speed.value = damp(f.speed.value, this.state === 'run' && !still ? clamp((P.v - 9) / 24) * .85 + P.tuck * .12 : 0, 4, raw); this.fade = Math.min(1, this.fade + raw * 1.6); f.fadeK.value = smooth(0, 1, this.fade);
-    this.ter.trail.flush(this.r); this.r.info.reset(); this.post.render(this.sc, this.c3);
+    this.ter.trail.flush(this.r); this.r.info.reset(); if(this.inspect && this.state==='menu') this.studio(); else this.post.render(this.sc, this.c3);
   }
 }
 const css = c => `rgb(${c.map(v => Math.round(255 * Math.pow(clamp(v), 1 / 2.2))).join(' ')})`;
