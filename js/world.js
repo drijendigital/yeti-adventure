@@ -73,7 +73,6 @@ export class Props {
     const bar = (a, b, r = .025) => { const d = V3().subVectors(V3(...b), V3(...a)), g = new THREE.CylinderGeometry(r, r, d.length(), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize())); return tint(xf(g, { p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2] }), '#aeb7c4'); };
     this.chairG = merge([bar([0, 0, 0], [0, -1.9, .1], .035), bar([-.95, -1.9, .1], [.95, -1.9, .1]), bar([-.95, -1.9, .1], [-.95, -2.75, -.1]), bar([.95, -1.9, .1], [.95, -2.75, -.1]), tint(xf(new THREE.BoxGeometry(1.95, .09, .5), { p: [0, -2.72, -.15] }), '#1b2a4a'), tint(xf(new THREE.BoxGeometry(1.95, .5, .07), { p: [0, -2.4, .12], r: [-.12, 0, 0] }), '#e2333f'), tint(xf(new THREE.BoxGeometry(1.95, .07, .52), { p: [0, -2.645, -.15] }), '#eef3fa')]);
     this.hutG = hut(); this.winM = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 1.75, .6) });
-    const th = [tint(xf(new THREE.CylinderGeometry(.11, .11, .34, 18), { p: [0, 0, 0] }), '#ff3d63'), tint(xf(new THREE.CylinderGeometry(.115, .115, .05, 18), { p: [0, .12, 0] }), '#fff1d0'), tint(xf(new THREE.CylinderGeometry(.075, .085, .1, 18), { p: [0, .22, 0] }), '#e9edf2'), tint(xf(new THREE.TorusGeometry(.09, .018, 8, 18, Math.PI), { p: [.11, 0, 0], r: [0, 0, -Math.PI / 2] }), '#e9edf2')]; this.pickG = merge(th); this.pickM = std({ roughness: .3, metalness: .2, emissive: '#ff5a2a', emissiveIntensity: .35 }); 
   }
   clear() { for (const m of this.items) { this.scene.remove(m); m.dispose?.(); if (m.userData.geo) m.geometry.dispose(); if (m.userData.own) { m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } } this.items = []; }
   add(m, own) { this.scene.add(m); this.items.push(m); if (own) m.userData.own = 1; return m; }
@@ -99,14 +98,12 @@ export class Props {
     // ramp chevrons, draped over the snow
     const cp = [], ci = []; for (const o of obs) if (o.type === 'arrow') for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) for (let i = 0; i <= 6; i++) { const u = i / 6, s0 = o.s + 2 + k * 2.7 + (1 - u) * 1.15; for (const w of [0, .62]) { const p = at(s0 + w, o.d + sd * u * 1.9); cp.push(p[0], p[1] + .07, p[2]); } if (i < 6) { const v = cp.length / 3 - 2; ci.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); } }
     if (cp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); g.setIndex(ci); const m = this.add(new THREE.Mesh(g, this.chevM ??= patch(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, .85, .08), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })))); m.frustumCulled = false; }
-    this.picks = C.pick.map(p => { const m = this.add(new THREE.Mesh(this.pickG, this.pickM)); m.scale.setScalar(2); m.castShadow = true; m.position.set(p.x, p.y + 1, p.z); p.mesh = m; return m; });
   }
   cable(f, sd, out) { const i = clamp(Math.floor(f), 0, this.lift.length - 2), t = f - i, a = this.lift[i], b = this.lift[i + 1]; out.lerpVectors(a, b, t); out.y -= Math.sin(t * Math.PI) * 1.6 - .55; const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz); out.x += -dz / l * 2.3 * sd; out.z += dx / l * 2.3 * sd; return out; }
   hit(p, vx, vz) { const l = Math.hypot(vx, vz) || 1; p.dx = vx / l; p.dz = vz / l; p.bv = Math.min(26, 8 + l * .8); this.act ??= new Set(); this.act.add(p); }
   update(dt) {
     if (this.act?.size) { for (const p of this.act) { p.bv += (-150 * p.bend - 4.2 * p.bv) * dt; p.bend += p.bv * dt; this.bend.setXYZ(p.i, p.dx, p.dz, p.bend); if (Math.abs(p.bend) < .004 && Math.abs(p.bv) < .05) { this.bend.setXYZ(p.i, 0, 0, 0); this.act.delete(p); } } this.bend.needsUpdate = true; }
     const t = U.uTime.value; if (this.chairs) { const n = this.chairs.count, N = this.lift.length - 1, sp = .033; for (let i = 0; i < n; i++) { const up = i % 2, k = ((i / n * N * 1 + (up ? -1 : 1) * t * sp) % N + N) % N, p = this.cable(k, up ? 1 : -1, P3); const q = p.clone(); compose(q.x, q.y, q.z, up ? Math.PI : 0, 1, 1, 1, Math.sin(t * 1.1 + i) * .05, Math.sin(t * .9 + i * 2) * .06 * (1 + U.uGust.value * 2)).toArray(this.chairs.instanceMatrix.array, i * 16); } this.chairs.instanceMatrix.needsUpdate = true; }
-    for (const m of this.picks || []) if (m.visible) { m.rotation.y = t * 2; m.rotation.z = .25; }
   }
 }
 function duckTex() { // hazard stripes with the word on them
