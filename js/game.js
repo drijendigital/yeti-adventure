@@ -20,7 +20,7 @@ class Game {
     const sun = this.sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; const c = sun.shadow.camera; c.left = c.bottom = -46; c.right = c.top = 46; c.near = 1; c.far = 420; sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; sc.add(sun, sun.target); step(.75, 'Grooming the piste'); await next();
     this.gfx(save.gfx); addEventListener('resize', () => this.resize()); this.resize(); this.bind(); this.setup(3); this.menuPose(0); step(.85, 'Lighting the sky'); await next(); 
     // compile every shader now, with each creature in view once, so nothing hitches mid-run
-    const all = [...this.hu.yetis, this.hu.king, ...this.hu.wolves, this.hu.wormBody]; all.forEach(m => m.group.visible = true); [...this.hu.balls.map(b => b.m), ...this.hu.marks, this.hu.lane, this.hu.ring].forEach(m => m.visible = true); r.compile(sc, this.c3); this.post.render(sc, this.c3); all.forEach(m => m.group.visible = false); [...this.hu.balls.map(b => b.m), ...this.hu.marks, this.hu.lane, this.hu.ring].forEach(m => m.visible = false); step(1, 'Ready'); await next();
+    const all = [...this.hu.yetis, this.hu.king, ...this.hu.wolves, this.hu.wormBody]; all.forEach(m => m.group.visible = true); [...this.hu.balls.map(b => b.m), ...this.hu.marks, this.hu.lane, this.hu.ring].forEach(m => m.visible = true); r.compile(sc, this.c3); this.post.render(sc, this.c3); all.forEach(m => m.group.visible = false); [...this.hu.balls.map(b => b.m), ...this.hu.marks, this.hu.lane, this.hu.ring].forEach(m => m.visible = false); step(.95, 'Finding your skiers'); await Promise.race([portraits, pause(5000)]); step(1, 'Ready'); await next();
     this.menu(); this.last = performance.now(); const loop = t => { requestAnimationFrame(loop); this.frame(t); }; requestAnimationFrame(loop);
   }
   gfx(q) { this.q0 = q; const lo = q === 'low', sm = lo ? 1024 : 2048; this.scale = lo ? .72 : 1; this.fixed = q !== 'auto'; this.perf = { n: 0, t: 0, prev: 0, fails: 0 }; const s = this.sun.shadow; if (s.mapSize.x !== sm) { s.mapSize.set(sm, sm); s.map?.dispose(); s.map = null; } this.post.samples = lo ? 0 : 4; this.fo.R = lo ? 34 : 62; this.post.w = 0; if (this.r) this.resize(); }
@@ -160,5 +160,14 @@ class Game {
   }
 }
 const css = c => `rgb(${c.map(v => Math.round(255 * Math.pow(clamp(v), 1 / 2.2))).join(' ')})`;
+// menu portraits: fetched while the game loads, and tried again if the connection drops
+const pause = ms => new Promise(r => setTimeout(r, ms)), faces = new Image();
+const portraits = (async () => {
+  for (let i = 0; i < 6; i++) try {
+    faces.src = 'skiers.webp?v=10' + (i ? '&try=' + i : '');
+    await Promise.race([faces.decode(), pause(8000).then(() => { throw 0; })]);
+    document.documentElement.style.setProperty('--skiers', `url("${faces.src}")`); return;
+  } catch { await pause(500 * (i + 1)); }
+})();
 const game = globalThis.yeti = new Game();
 game.load((p, t) => { $('bar').style.transform = `scaleX(${p})`; txt('ltxt', t); if (p === 1) show('load', 0); }).catch(e => { console.error(e); txt('ltxt', 'This phone could not start the 3D view. Try updating the browser, then reload.'); });
