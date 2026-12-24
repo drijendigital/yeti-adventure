@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1a1030">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@700;800;900&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/game.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -42,10 +42,16 @@
 <main id="menu" class="off">
   <header><h1><small>Jaydeep and Drijen&rsquo;s</small> Yeti Adventure</h1><p>Ten runs down his mountain. Dodge the poles. Don&rsquo;t get eaten.</p></header>
   <section>
+    <div class="riders" role="group" aria-label="Choose your skier">
+      <button data-rider="Drijen">Drijen</button>
+      <button data-rider="Jaydeep">Jaydeep</button>
+    </div>
+    <div id="turn" aria-label="Drag to rotate"></div>
+    <div id="angles"><button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Back</button><button id="zoom">Full kit</button></div>
     <div id="runs"></div>
     <div class="pick"><div><h2 id="pname"></h2><p id="ptag"></p></div><button id="play">Drop in</button></div>
     <p id="tnote" class="off"></p>
-    <div class="set"><button id="btilt" class="off">Tilt to steer: on</button><button id="bsound">Sound</button><button id="bmusic">Music</button><button id="ball">Unlock all</button><button id="bgfx">Graphics: auto</button></div>
+    <div class="set"><button id="inspect">View in 3D</button><button id="btilt" class="off">Tilt to steer: on</button><button id="bsound">Sound</button><button id="bmusic">Music</button><button id="ball">Unlock all</button><button id="bgfx">Graphics: auto</button></div>
   </section>
 </main>
 
@@ -54,6 +60,6 @@
 <div id="lost" class="off panel"><h2>The view dropped out</h2><p>Your phone reclaimed the graphics memory. Your progress is saved.</p><button class="pri" onclick="location.reload()">Reload</button></div>
 
 <div id="load"><h1><small>Jaydeep and Drijen&rsquo;s</small> Yeti Adventure</h1><p id="ltxt">Riding the lift up</p><div><i id="bar"></i></div></div>
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/game.js?v=2"></script>
 </body>
 </html>
